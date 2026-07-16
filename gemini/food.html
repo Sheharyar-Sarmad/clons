@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Grub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons CDN -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/dist/phosphor.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary-color: #f97316; /* Orange-500 */
+            --accent-color: #059669; /* Emerald-600 */
+            --bg-dark: #ffffff; /* White */
+            --bg-light: #f3f4f6; /* Gray-100 */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #1f2937; /* Gray-900 */
+            overflow-x: hidden;
+        }
+
+        /* --- Animations & Transitions --- */
+        .section-header {
+            animation: fadeInDown 0.8s ease-in-out;
+        }
+
+        .food-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            transform: scale(1);
+        }
+
+        .food-card:hover {
+            transform: scale(1.03) translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-to-cart-btn {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .add-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+
+        .cart-overlay {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out, visibility 0s linear 0.3s;
+        }
+
+        .cart-overlay.open {
+            visibility: visible;
+            opacity: 1;
+            transition-delay: 0s;
+        }
+
+        .cart-sidebar {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .fly-animation {
+            position: fixed;
+            z-index: 1000;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.6s ease-in-out;
+        }
+
+        .modal-overlay {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .modal-overlay.open {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            transform: scale(0.8);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        /* --- On-Scroll Animations --- */
+        .on-scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .on-scroll-animate.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Keyframes --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <header class="bg-white p-4 shadow-lg fixed w-full z-50">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="ph-bowl-food ph-2x text-primary-color"></i>
+                <h1 class="text-3xl font-bold text-primary-color">Gourmet Grub</h1>
+            </div>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#home" class="text-gray-600 hover:text-gray-900 transition-colors text-lg font-medium">Home</a>
+                <a href="#menu" class="text-gray-600 hover:text-gray-900 transition-colors text-lg font-medium">Menu</a>
+                <a href="#offers" class="text-gray-600 hover:text-gray-900 transition-colors text-lg font-medium">Offers</a>
+                <a href="#contact" class="text-gray-600 hover:text-gray-900 transition-colors text-lg font-medium">Contact</a>
+            </nav>
+            <div class="relative cursor-pointer" id="cart-btn">
+                <i class="ph-shopping-cart-simple ph-2x text-gray-600 hover:text-gray-900 transition-colors"></i>
+                <span id="cart-count" class="absolute -top-1 -right-2 bg-red-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full opacity-0 transition-opacity">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Hero Section -->
+        <section id="home" class="relative bg-cover bg-center h-screen flex items-center justify-center text-center p-4" style="background-image: url('https://placehold.co/1920x1080/0e7490/ffffff?text=Delicious+Food+Delivery');">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="relative z-10 on-scroll-animate">
+                <h2 class="text-5xl md:text-7xl font-extrabold text-white leading-tight mb-4 animate-fadeInDown">Your Flavorful Journey Starts Here</h2>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 animate-fadeInUp">Experience fast, fresh, and delicious meals delivered to your door.</p>
+                <a href="#menu" class="bg-primary-color text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-orange-600 transition-colors shadow-lg transform hover:scale-105">Order Now</a>
+            </div>
+        </section>
+
+        <!-- "How It Works" Section -->
+        <section class="py-20 bg-white on-scroll-animate">
+            <div class="container mx-auto px-4 text-center">
+                <h3 class="text-4xl font-bold mb-12 section-header">How It Works</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="flex flex-col items-center space-y-4">
+                        <i class="ph-magnifying-glass ph-4x text-accent-color transform hover:scale-110 transition-transform"></i>
+                        <h4 class="text-xl font-bold">1. Find Your Food</h4>
+                        <p class="text-gray-600">Browse through thousands of restaurants and cuisines.</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-4">
+                        <i class="ph-shopping-cart ph-4x text-accent-color transform hover:scale-110 transition-transform"></i>
+                        <h4 class="text-xl font-bold">2. Place Your Order</h4>
+                        <p class="text-gray-600">Add items to your cart and check out securely.</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-4">
+                        <i class="ph-motorcycle ph-4x text-accent-color transform hover:scale-110 transition-transform"></i>
+                        <h4 class="text-xl font-bold">3. Get Delivered</h4>
+                        <p class="text-gray-600">Our riders will bring your food to you in a flash.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Our Menu" Section (previously Featured Dishes) -->
+        <section id="menu" class="py-20 bg-gray-100 on-scroll-animate">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold mb-8 text-center section-header">Our Menu</h2>
+                <div id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Food items will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- "Hot Picks" Section -->
+        <section class="py-20 bg-white on-scroll-animate">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold mb-8 text-center section-header">Hot Picks 🔥</h2>
+                <div id="hot-picks-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Hot picks will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- "Customer Testimonials" Section -->
+        <section class="py-20 bg-gray-100 on-scroll-animate">
+            <div class="container mx-auto px-4 text-center">
+                <h3 class="text-4xl font-bold mb-12 section-header">What Our Customers Say</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <p class="text-gray-600 italic mb-4">"The fastest delivery service I've ever used! The food arrived hot and fresh, just as if it came straight from the kitchen."</p>
+                        <div class="font-semibold text-primary-color">- Emily R.</div>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <p class="text-gray-600 italic mb-4">"Gourmet Grub has an amazing selection of food. I can always find exactly what I'm craving, and the quality is top-notch."</p>
+                        <div class="font-semibold text-primary-color">- John P.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Download Our App" Section -->
+        <section class="py-20 bg-white on-scroll-animate" id="offers">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between space-y-8 md:space-y-0 md:space-x-12">
+                <div class="md:w-1/2 text-center md:text-left">
+                    <h3 class="text-4xl font-bold mb-4 section-header">Get the App</h3>
+                    <p class="text-gray-600 text-lg mb-6">Order on the go, track your delivery in real-time, and get exclusive offers. Available now on your favorite app stores!</p>
+                    <div class="flex justify-center md:justify-start space-x-4">
+                        <img src="https://placehold.co/150x50/1f2937/ffffff?text=App+Store" alt="App Store" class="rounded-lg transform hover:scale-110 transition-transform cursor-pointer">
+                        <img src="https://placehold.co/150x50/1f2937/ffffff?text=Google+Play" alt="Google Play" class="rounded-lg transform hover:scale-110 transition-transform cursor-pointer">
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://placehold.co/400x600/1f2937/ffffff?text=Phone+Mockup" alt="Phone Mockup" class="rounded-xl shadow-2xl transform hover:scale-105 transition-transform">
+                </div>
+            </div>
+        </section>
+
+        <!-- "Why Choose Us" Section -->
+        <section class="py-20 bg-gray-100 on-scroll-animate">
+            <div class="container mx-auto px-4 text-center">
+                <h3 class="text-4xl font-bold mb-12 section-header">Why Choose Gourmet Grub?</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="flex flex-col items-center space-y-3 bg-white p-6 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-clock ph-3x text-accent-color"></i>
+                        <h4 class="text-lg font-semibold">Fast Delivery</h4>
+                        <p class="text-gray-600 text-sm">Meals delivered in minutes, not hours.</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-3 bg-white p-6 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-star ph-3x text-accent-color"></i>
+                        <h4 class="text-lg font-semibold">Top-Rated Restaurants</h4>
+                        <p class="text-gray-600 text-sm">Only the best local spots on our platform.</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-3 bg-white p-6 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-shield-check ph-3x text-accent-color"></i>
+                        <h4 class="text-lg font-semibold">Secure Payments</h4>
+                        <p class="text-gray-600 text-sm">Safe and easy payment options.</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-3 bg-white p-6 rounded-xl shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-headset ph-3x text-accent-color"></i>
+                        <h4 class="text-lg font-semibold">24/7 Support</h4>
+                        <p class="text-gray-600 text-sm">Dedicated team ready to help you.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Special Offers" Section -->
+        <section class="py-20 bg-white on-scroll-animate">
+            <div class="container mx-auto px-4">
+                <h3 class="text-4xl font-bold mb-8 text-center section-header">Today's Special Offers</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-gray-100 rounded-xl p-8 flex items-center space-x-6 shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-tag ph-3x text-primary-color"></i>
+                        <div>
+                            <h4 class="text-xl font-bold">20% Off on All Pizzas</h4>
+                            <p class="text-gray-600 text-sm">Enjoy your favorite pizzas at a discounted rate for a limited time!</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-100 rounded-xl p-8 flex items-center space-x-6 shadow-lg transform hover:scale-105 transition-transform">
+                        <i class="ph-truck ph-3x text-primary-color"></i>
+                        <div>
+                            <h4 class="text-xl font-bold">Free Delivery on Orders Over $30</h4>
+                            <p class="text-gray-600 text-sm">Treat yourself and save on delivery fees for larger orders.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Contact" Section -->
+        <section id="contact" class="py-20 bg-gray-100 on-scroll-animate">
+            <div class="container mx-auto px-4 text-center">
+                <h3 class="text-4xl font-bold mb-8 section-header">Get In Touch</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-10">Have a question or a special request? We're here to help. Send us a message and we'll get back to you shortly.</p>
+                <form id="contact-form" class="max-w-lg mx-auto space-y-4">
+                    <input type="text" id="contact-name" placeholder="Your Name" class="w-full p-4 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-color">
+                    <input type="email" id="contact-email" placeholder="Your Email" class="w-full p-4 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-color">
+                    <textarea id="contact-message" rows="4" placeholder="Your Message" class="w-full p-4 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-color"></textarea>
+                    <button type="submit" class="w-full bg-primary-color text-white py-4 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 p-8 text-center text-gray-600 on-scroll-animate">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
+                <div class="flex space-x-4 text-2xl">
+                    <a href="#" class="hover:text-gray-900 transition-colors"><i class="ph-twitter-logo"></i></a>
+                    <a href="#" class="hover:text-gray-900 transition-colors"><i class="ph-instagram-logo"></i></a>
+                    <a href="#" class="hover:text-gray-900 transition-colors"><i class="ph-facebook-logo"></i></a>
+                </div>
+                <div class="text-lg">
+                    <a href="#" class="hover:text-gray-900 transition-colors mx-2">Privacy Policy</a>
+                    <span class="text-gray-400">|</span>
+                    <a href="#" class="hover:text-gray-900 transition-colors mx-2">Terms of Service</a>
+                </div>
+            </div>
+            <p>&copy; 2024 Gourmet Grub. All rights reserved.</p>
+            <p class="text-xs text-gray-500 mt-2" id="user-info">User ID: N/A</p>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="cart-overlay fixed inset-0 bg-black/50 z-50">
+        <div id="cart-sidebar" class="cart-sidebar fixed right-0 top-0 h-full w-full max-w-sm bg-white shadow-xl p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold">Your Cart</h3>
+                <i class="ph-x ph-2x cursor-pointer text-gray-600 hover:text-gray-900 transition-colors" id="close-cart-btn"></i>
+            </div>
+            <div id="cart-items-container" class="flex-grow overflow-y-auto my-4 space-y-4">
+                <!-- Cart items will be dynamically inserted here -->
+            </div>
+            <div class="pt-4 border-t border-gray-200">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-primary-color text-white py-3 px-4 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div id="modal-overlay" class="modal-overlay fixed inset-0 bg-black/70 flex items-center justify-center z-[60]">
+        <div id="modal-content" class="modal-content bg-white rounded-xl p-6 max-w-lg w-full relative">
+            <i class="ph-x ph-2x cursor-pointer absolute top-4 right-4 text-gray-600 hover:text-gray-900 transition-colors" id="close-modal-btn"></i>
+            <div id="modal-body" class="space-y-4">
+                <!-- Modal content will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Message box for notifications -->
+    <div id="message-box" class="fixed top-20 left-1/2 -translate-x-1/2 p-4 rounded-xl shadow-lg text-sm z-50 transform transition-all duration-300 ease-in-out hidden opacity-0"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, addDoc, serverTimestamp, getDocs, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Firebase setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const __initial_auth_token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        let userId;
+
+        // User authentication state listener
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                document.getElementById('user-info').textContent = `User ID: ${userId}`;
+                console.log('User signed in:', userId);
+                // Listen for real-time cart updates
+                listenForCartUpdates(userId);
+            } else {
+                console.log('No user signed in. Signing in anonymously...');
+                try {
+                    if (__initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Error signing in:", error);
+                }
+            }
+        });
+
+        // Data for the menu items
+        const menuItems = [
+            { id: 1, name: 'Spicy Chicken Ramen', description: 'Rich broth with tender chicken, soft-boiled egg, and a spicy kick.', price: 15.99, image: 'https://placehold.co/600x400/f97316/ffffff?text=Spicy+Ramen' },
+            { id: 2, name: 'Classic Pepperoni Pizza', description: 'A timeless favorite with spicy pepperoni and a blend of cheeses.', price: 21.50, image: 'https://placehold.co/600x400/059669/ffffff?text=Pepperoni+Pizza' },
+            { id: 3, name: 'Vegan Burger', description: 'A juicy plant-based patty with fresh veggies and a special sauce.', price: 18.75, image: 'https://placehold.co/600x400/6b7280/ffffff?text=Vegan+Burger' },
+            { id: 4, name: 'Beef Tacos (3 Pcs)', description: 'Savory ground beef, fresh salsa, and crunchy lettuce in soft shells.', price: 12.00, image: 'https://placehold.co/600x400/ef4444/ffffff?text=Beef+Tacos' },
+            { id: 5, name: 'Sushi Combo Platter', description: 'A delicious assortment of fresh sushi rolls and nigiri.', price: 25.99, image: 'https://placehold.co/600x400/f59e0b/ffffff?text=Sushi' },
+            { id: 6, name: 'Mediterranean Salad', description: 'Crisp greens, feta cheese, olives, and a light vinaigrette.', price: 14.50, image: 'https://placehold.co/600x400/34d399/ffffff?text=Salad' },
+            { id: 7, name: 'Chocolate Lava Cake', description: 'Decadent chocolate cake with a molten center, served with vanilla ice cream.', price: 8.99, image: 'https://placehold.co/600x400/be123c/ffffff?text=Lava+Cake' },
+            { id: 8, name: 'Chicken Alfredo Pasta', description: 'Creamy Alfredo sauce over fettuccine with grilled chicken.', price: 17.00, image: 'https://placehold.co/600x400/2563eb/ffffff?text=Pasta' },
+            { id: 9, name: 'Loaded Nachos', description: 'Crispy tortilla chips topped with melted cheese, jalapenos, and sour cream.', price: 11.25, image: 'https://placehold.co/600x400/9333ea/ffffff?text=Nachos' }
+        ];
+
+        const hotPicksItems = [
+            { id: 10, name: 'Jumbo Shrimp Skewers', description: 'Grilled shrimp with a zesty lemon-garlic butter sauce.', price: 19.99, image: 'https://placehold.co/600x400/f97316/ffffff?text=Shrimp+Skewers' },
+            { id: 11, name: 'Spicy Thai Noodles', description: 'Stir-fried rice noodles with vegetables, tofu, and a fiery peanut sauce.', price: 16.50, image: 'https://placehold.co/600x400/059669/ffffff?text=Thai+Noodles' },
+            { id: 12, name: 'Mango Smoothie Bowl', description: 'Thick mango smoothie topped with fresh berries, coconut flakes, and granola.', price: 10.99, image: 'https://placehold.co/600x400/6b7280/ffffff?text=Smoothie+Bowl' }
+        ];
+
+        let cart = [];
+        const menuContainer = document.getElementById('menu-container');
+        const hotPicksContainer = document.getElementById('hot-picks-container');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartBtn = document.getElementById('cart-btn');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartCountSpan = document.getElementById('cart-count');
+        const cartTotalSpan = document.getElementById('cart-total');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalBody = document.getElementById('modal-body');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const contactForm = document.getElementById('contact-form');
+        const messageBox = document.getElementById('message-box');
+
+        // Firestore reference for the user's cart
+        function getCartDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'users', uid, 'data', 'cart');
+        }
+
+        // Display a temporary message
+        function showMessage(message, type = 'success') {
+            messageBox.textContent = message;
+            messageBox.style.backgroundColor = type === 'success' ? '#10B981' : '#EF4444';
+            messageBox.style.color = '#FFFFFF';
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('opacity-100');
+
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100');
+                messageBox.classList.add('opacity-0');
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+
+        // Render food cards
+        function renderFoodCards(items, container) {
+            container.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card bg-white rounded-xl shadow-lg overflow-hidden p-6';
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover rounded-xl mb-4 cursor-pointer" data-id="${item.id}">
+                        <div class="absolute top-2 right-2 bg-white/80 rounded-full px-3 py-1 font-semibold text-primary-color">$${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <h4 class="text-xl font-bold mb-2">${item.name}</h4>
+                        <p class="text-gray-600 text-sm mb-4">${item.description}</p>
+                        <button class="add-to-cart-btn bg-primary-color text-white px-6 py-2 rounded-full font-semibold hover:bg-orange-600 transition-colors" data-id="${item.id}" data-price="${item.price}" data-name="${item.name}">
+                            Add to Cart
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Update the cart UI based on the new cart data
+        function updateCartUI() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            const allItems = [...menuItems, ...hotPicksItems];
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center">Your cart is empty.</p>';
+            } else {
+                cart.forEach(cartItem => {
+                    const item = allItems.find(i => i.id === cartItem.id);
+                    if (item) {
+                        const itemTotal = cartItem.quantity * item.price;
+                        total += itemTotal;
+
+                        const cartItemEl = document.createElement('div');
+                        cartItemEl.className = 'flex items-center space-x-4 p-4 bg-gray-50 rounded-lg shadow-sm';
+                        cartItemEl.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-md object-cover">
+                            <div class="flex-grow">
+                                <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                <p class="text-gray-500 text-sm">$${item.price.toFixed(2)} x ${cartItem.quantity}</p>
+                            </div>
+                            <div class="font-bold text-gray-900">$${itemTotal.toFixed(2)}</div>
+                            <button class="remove-item-btn text-red-500 hover:text-red-700 transition-colors" data-id="${item.id}">
+                                <i class="ph-trash"></i>
+                            </button>
+                        `;
+                        cartItemsContainer.appendChild(cartItemEl);
+                    }
+                });
+            }
+
+            cartTotalSpan.textContent = `$${total.toFixed(2)}`;
+            cartCountSpan.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (cartCountSpan.textContent > 0) {
+                cartCountSpan.classList.add('opacity-100');
+            } else {
+                cartCountSpan.classList.remove('opacity-100');
+            }
+        }
+
+        // Add item to cart in Firestore
+        async function addToCart(itemId, itemName, itemPrice) {
+            if (!userId) {
+                showMessage('Please wait for authentication to complete.', 'error');
+                return;
+            }
+            try {
+                const cartDocRef = getCartDocRef(userId);
+                const existingItem = cart.find(item => item.id === itemId);
+
+                if (existingItem) {
+                    const updatedCart = cart.map(item => item.id === itemId ? { ...item, quantity: item.quantity + 1 } : item);
+                    await setDoc(cartDocRef, { items: updatedCart, lastUpdated: serverTimestamp() }, { merge: true });
+                } else {
+                    const updatedCart = [...cart, { id: itemId, quantity: 1 }];
+                    await setDoc(cartDocRef, { items: updatedCart, lastUpdated: serverTimestamp() }, { merge: true });
+                }
+                
+                showMessage(`${itemName} added to cart!`);
+                updateCartUI(); // Optimistic update
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                showMessage('Failed to add item to cart. Please try again.', 'error');
+            }
+        }
+
+        // Remove item from cart in Firestore
+        async function removeFromCart(itemId) {
+            if (!userId) {
+                showMessage('Authentication not ready.', 'error');
+                return;
+            }
+            try {
+                const cartDocRef = getCartDocRef(userId);
+                const updatedCart = cart.filter(item => item.id !== itemId);
+                await setDoc(cartDocRef, { items: updatedCart, lastUpdated: serverTimestamp() });
+                showMessage('Item removed from cart!');
+                updateCartUI(); // Optimistic update
+            } catch (e) {
+                console.error("Error removing item: ", e);
+                showMessage('Failed to remove item. Please try again.', 'error');
+            }
+        }
+
+        // Listen for real-time cart updates from Firestore
+        function listenForCartUpdates(uid) {
+            const cartDocRef = getCartDocRef(uid);
+            onSnapshot(cartDocRef, (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    if (data && data.items) {
+                        cart = data.items;
+                    } else {
+                        cart = [];
+                    }
+                } else {
+                    cart = [];
+                }
+                updateCartUI();
+            }, (error) => {
+                console.error("Error listening to cart updates: ", error);
+            });
+        }
+
+        // Open/close cart sidebar
+        cartBtn.addEventListener('click', () => {
+            cartOverlay.classList.add('open');
+            cartSidebar.classList.add('open');
+        });
+
+        closeCartBtn.addEventListener('click', () => {
+            cartOverlay.classList.remove('open');
+            cartSidebar.classList.remove('open');
+        });
+
+        // Event delegation for Add to Cart buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.add-to-cart-btn')) {
+                const button = e.target.closest('.add-to-cart-btn');
+                const id = parseInt(button.dataset.id);
+                const name = button.dataset.name;
+                const price = parseFloat(button.dataset.price);
+                addToCart(id, name, price);
+            }
+            if (e.target.closest('.remove-item-btn')) {
+                const button = e.target.closest('.remove-item-btn');
+                const id = parseInt(button.dataset.id);
+                removeFromCart(id);
+            }
+        });
+
+        // Event listeners for opening modal
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName === 'IMG' && e.target.dataset.id) {
+                const itemId = parseInt(e.target.dataset.id);
+                const item = [...menuItems, ...hotPicksItems].find(i => i.id === itemId);
+                if (item) {
+                    modalBody.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-64 object-cover rounded-xl mb-4">
+                        <h4 class="text-3xl font-bold">${item.name}</h4>
+                        <p class="text-gray-700 text-lg mb-2">${item.description}</p>
+                        <p class="font-bold text-2xl text-primary-color">$${item.price.toFixed(2)}</p>
+                        <button class="w-full mt-4 bg-primary-color text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors add-to-cart-btn" data-id="${item.id}" data-price="${item.price}" data-name="${item.name}">
+                            Add to Cart
+                        </button>
+                    `;
+                    modalOverlay.classList.add('open');
+                }
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('open');
+        });
+
+        // Handle contact form submission
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!userId) {
+                showMessage('Please wait for authentication to complete.', 'error');
+                return;
+            }
+
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const message = document.getElementById('contact-message').value;
+
+            try {
+                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'contactMessages');
+                await addDoc(messagesColRef, {
+                    name,
+                    email,
+                    message,
+                    timestamp: serverTimestamp(),
+                    userId: userId
+                });
+                showMessage('Message sent successfully!');
+                contactForm.reset();
+            } catch (error) {
+                console.error("Error saving message: ", error);
+                showMessage('Failed to send message. Please try again.', 'error');
+            }
+        });
+
+        // Scroll animation logic
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.on-scroll-animate').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Initial render
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFoodCards(menuItems, menuContainer);
+            renderFoodCards(hotPicksItems, hotPicksContainer);
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>

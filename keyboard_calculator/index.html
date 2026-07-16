@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard Calculator</title>
+    <!-- Load Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better aesthetics and readability */
+        :root {
+            --keypad-bg: #1f2937; /* Gray-800 */
+            --display-bg: #111827; /* Gray-900 */
+            --op-color: #f59e0b; /* Amber-500 */
+            --eq-color: #10b981; /* Emerald-500 */
+            --clear-color: #ef4444; /* Red-500 */
+        }
+        body {
+            background-color: #e5e7eb; /* Light gray background */
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .calculator {
+            max-width: 320px;
+            width: 90%;
+            background-color: var(--keypad-bg);
+            border-radius: 1.5rem; /* Large rounded corners */
+            padding: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+        }
+        .output {
+            background-color: var(--display-bg);
+            color: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.75rem;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: flex-end;
+            font-family: monospace;
+            overflow: hidden;
+            word-break: break-all;
+            /* Added for better display on small screens */
+            max-width: 100%; 
+        }
+        .previous-operand {
+            font-size: 1.25rem;
+            color: #9ca3af; /* Gray-400 */
+        }
+        .current-operand {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .calc-button {
+            transition: all 0.1s ease-in-out;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e5e7eb; /* Light text on dark buttons */
+            cursor: pointer;
+            box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2); /* Inner shadow for depth */
+            user-select: none; /* Prevent selection of button text */
+        }
+        .calc-button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .calc-button:active, .active-key {
+            transform: translateY(2px);
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+            /* Add temporary active state style for keyboard feedback */
+            filter: brightness(1.2);
+        }
+        /* Specific button colors */
+        .number { background-color: #374151; } /* Gray-700 */
+        .operator { background-color: var(--op-color); }
+        .clear { background-color: var(--clear-color); }
+        .delete { background-color: #6b7280; } /* Gray-500 */
+        .equals { background-color: var(--eq-color); }
+    </style>
+</head>
+<body>
+
+
+    <!-- <h1>🔑 Keys That Work <br>
+Digits: 0−9<br>
+
+Operations: +, −, ∗, /<br>
+
+Decimal: .<br>
+
+Calculate: Enter or =<br>
+
+Clear All: Escape (Esc)<br>
+
+Delete Last Digit: Backspace</h1> -->
+<div class="calculator">
+    <div class="output">
+        <div data-previous-operand class="previous-operand"></div>
+        <div data-current-operand class="current-operand"></div>
+    </div>
+    
+    <div class="grid grid-cols-4 gap-3">
+        <!-- Row 1 -->
+        <button data-clear class="calc-button clear col-span-2">AC</button>
+        <button data-delete class="calc-button delete">DEL</button>
+        <button data-operation class="calc-button operator">/</button>
+        
+        <!-- Row 2 -->
+        <button data-number class="calc-button number">7</button>
+        <button data-number class="calc-button number">8</button>
+        <button data-number class="calc-button number">9</button>
+        <button data-operation class class="calc-button operator">*</button>
+        
+        <!-- Row 3 -->
+        <button data-number class="calc-button number">4</button>
+        <button data-number class="calc-button number">5</button>
+        <button data-number class="calc-button number">6</button>
+        <button data-operation class="calc-button operator">-</button>
+
+        <!-- Row 4 -->
+        <button data-number class="calc-button number">1</button>
+        <button data-number class="calc-button number">2</button>
+        <button data-number class="calc-button number">3</button>
+        <button data-operation class="calc-button operator">+</button>
+
+        <!-- Row 5 -->
+        <button data-number class="calc-button number col-span-2">0</button>
+        <button data-number class="calc-button number">.</button>
+        <button data-equals class="calc-button equals">=</button>
+    </div>
+</div>
+
+<script>
+    /**
+     * Calculator Class
+     * Manages all state and calculation logic.
+     */
+    class Calculator {
+        constructor(previousOperandTextElement, currentOperandTextElement) {
+            this.previousOperandTextElement = previousOperandTextElement;
+            this.currentOperandTextElement = currentOperandTextElement;
+            this.clear();
+        }
+
+        /** Clears all operands and operation. */
+        clear() {
+            this.currentOperand = '0';
+            this.previousOperand = '';
+            this.operation = undefined;
+        }
+
+        /** Deletes the last character from the current operand. */
+        delete() {
+            if (this.currentOperand === 'Error') {
+                this.clear();
+                return;
+            }
+            // If the operand is only one digit, set it to '0' instead of empty string
+            if (this.currentOperand.length === 1 && this.currentOperand !== '0') {
+                this.currentOperand = '0';
+            } else if (this.currentOperand !== '0') {
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') {
+                    this.currentOperand = '0';
+                }
+            }
+        }
+
+        /** Appends a number or decimal point to the current operand. */
+        appendNumber(number) {
+            if (this.currentOperand === 'Error') {
+                this.clear();
+            }
+            
+            // Prevent multiple decimal points
+            if (number === '.' && this.currentOperand.includes('.')) return;
+
+            // Handle initial '0' input
+            if (this.currentOperand === '0' && number !== '.') {
+                this.currentOperand = number.toString();
+            } else {
+                this.currentOperand = this.currentOperand.toString() + number.toString();
+            }
+        }
+
+        /** Sets the operation and prepares for the second operand. */
+        chooseOperation(operation) {
+            if (this.currentOperand === '0' && this.previousOperand === '') return;
+            if (this.currentOperand === 'Error') return;
+
+            if (this.previousOperand !== '') {
+                this.compute();
+            }
+
+            this.operation = operation;
+            this.previousOperand = this.currentOperand;
+            this.currentOperand = '0'; // Reset current to '0' for new input
+        }
+
+        /** Performs the calculation based on the stored operation. */
+        compute() {
+            let computation;
+            const prev = parseFloat(this.previousOperand);
+            const current = parseFloat(this.currentOperand);
+
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            try {
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            computation = 'Error';
+                        } else {
+                            computation = prev / current;
+                        }
+                        break;
+                    default:
+                        return;
+                }
+            } catch (e) {
+                computation = 'Error';
+            }
+
+            if (computation === 'Error') {
+                this.currentOperand = 'Error';
+            } else {
+                this.currentOperand = computation.toString();
+            }
+            
+            this.operation = undefined;
+            this.previousOperand = '';
+        }
+
+        /** Helper to format numbers for display (e.g., adding commas). */
+        getDisplayNumber(number) {
+            const stringNumber = number.toString();
+            const integerDigits = parseFloat(stringNumber.split('.')[0]);
+            const decimalDigits = stringNumber.split('.')[1];
+            let integerDisplay;
+
+            if (isNaN(integerDigits)) {
+                integerDisplay = '';
+            } else {
+                integerDisplay = integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
+            }
+
+            if (decimalDigits != null) {
+                return `${integerDisplay}.${decimalDigits}`;
+            } else {
+                return integerDisplay;
+            }
+        }
+
+        /** Updates the HTML display elements with current state. */
+        updateDisplay() {
+            this.currentOperandTextElement.innerText = 
+                this.getDisplayNumber(this.currentOperand);
+
+            if (this.operation != null) {
+                this.previousOperandTextElement.innerText = 
+                    `${this.getDisplayNumber(this.previousOperand)} ${this.operation}`;
+            } else {
+                this.previousOperandTextElement.innerText = '';
+            }
+        }
+    }
+
+    // --- DOM Element Selection ---
+    const numberButtons = document.querySelectorAll('[data-number]');
+    const operationButtons = document.querySelectorAll('[data-operation]');
+    const equalsButton = document.querySelector('[data-equals]');
+    const deleteButton = document.querySelector('[data-delete]');
+    const allClearButton = document.querySelector('[data-clear]');
+    const previousOperandTextElement = document.querySelector('[data-previous-operand]');
+    const currentOperandTextElement = document.querySelector('[data-current-operand]');
+
+    // --- Initialization ---
+    const calculator = new Calculator(previousOperandTextElement, currentOperandTextElement);
+
+    // --- Event Listeners for Mouse Clicks ---
+
+    numberButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            calculator.appendNumber(button.innerText);
+            calculator.updateDisplay();
+        });
+    });
+
+    operationButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            calculator.chooseOperation(button.innerText);
+            calculator.updateDisplay();
+        });
+    });
+
+    equalsButton.addEventListener('click', button => {
+        calculator.compute();
+        calculator.updateDisplay();
+    });
+
+    allClearButton.addEventListener('click', button => {
+        calculator.clear();
+        calculator.updateDisplay();
+    });
+
+    deleteButton.addEventListener('click', button => {
+        calculator.delete();
+        calculator.updateDisplay();
+    });
+    
+    // Initialize display on load
+    calculator.updateDisplay();
+
+
+    // --- Event Listener for Keyboard Input (The Core Feature) ---
+
+    // Map keyboard keys to calculator actions/text
+    const keyMap = {
+        '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+        '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+        '.': '.',
+        '/': '/', '*': '*', '-': '-', '+': '+',
+        'Enter': '=',
+        '=': '=', // Numpad Enter/Equals
+        'Escape': 'AC',
+        'Backspace': 'DEL'
+    };
+
+    // Finds the corresponding button element for reliable visual feedback
+    // Fixes the issue with unreliable :contains selector by using standard DOM array search
+    function findButtonElement(keyAction) {
+        if (keyAction === 'AC') return allClearButton;
+        if (keyAction === 'DEL') return deleteButton;
+        if (keyAction === '=') return equalsButton;
+        
+        // Find operation buttons by iterating and checking innerText
+        if ('+-*/'.includes(keyAction)) {
+            return Array.from(operationButtons).find(btn => btn.innerText === keyAction);
+        }
+        
+        // Find number and decimal buttons
+        if (keyAction >= '0' && keyAction <= '9' || keyAction === '.') {
+            return Array.from(numberButtons).find(btn => btn.innerText === keyAction);
+        }
+        return null;
+    }
+
+    // Add a temporary class to simulate button press visually
+    let activeKeyButton = null;
+    function activateKeyButton(button) {
+        if (activeKeyButton) {
+            activeKeyButton.classList.remove('active-key');
+        }
+        activeKeyButton = button;
+        if (activeKeyButton) {
+            activeKeyButton.classList.add('active-key');
+        }
+    }
+
+    // The main keyboard listener
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        let buttonToActivate = null;
+        
+        // Prevent default browser actions for calculator keys (e.g., Backspace going back)
+        if (['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '/', '*', '-', '+', 'Enter', 'Escape', 'Backspace'].includes(key)) {
+            e.preventDefault();
+        }
+
+        const action = keyMap[key];
+        
+        if (!action) return;
+
+        buttonToActivate = findButtonElement(action);
+        if (buttonToActivate) {
+            activateKeyButton(buttonToActivate);
+        }
+
+        // --- Core Calculator Logic ---
+        if (action >= '0' && action <= '9' || action === '.') {
+            calculator.appendNumber(action);
+        } else if (action === '+' || action === '-' || action === '*' || action === '/') {
+            calculator.chooseOperation(action);
+        } else if (action === '=') {
+            calculator.compute();
+        } else if (action === 'AC') {
+            calculator.clear();
+        } else if (action === 'DEL') {
+            calculator.delete();
+        }
+
+        calculator.updateDisplay();
+    });
+
+    // Remove the visual active state on keyup
+    document.addEventListener('keyup', () => {
+        if (activeKeyButton) {
+            activeKeyButton.classList.remove('active-key');
+            activeKeyButton = null;
+        }
+    });
+
+</script>
+</body>
+</html>

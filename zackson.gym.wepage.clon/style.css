@@ -1,0 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400;1,700&family=Baloo+Bhaijaan+2:wght@400..800&family=Bebas+Neue&family=Cossette+Titre:wght@400;700&family=Dancing+Script:wght@400..700&family=Epunda+Sans:ital,wght@0,300..900;1,300..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=IM+Fell+Great+Primer+SC&family=Jost:ital,wght@0,100..900;1,100..900&family=Martel+Sans:wght@200;300;400;600;700;800;900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&family=Share+Tech&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400;1,700&family=Baloo+Bhaijaan+2:wght@400..800&family=Bebas+Neue&family=Cossette+Titre:wght@400;700&family=Dancing+Script:wght@400..700&family=Epunda+Sans:ital,wght@0,300..900;1,300..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=IM+Fell+Great+Primer+SC&family=Jost:ital,wght@0,100..900;1,100..900&family=Martel+Sans:wght@200;300;400;600;700;800;900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&family=Share+Tech&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+
+
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+   font-family: "B612", sans-serif;
+    background-color: black;
+      
+}
+.main-1{
+    background: url(ASSETS/istockphoto-610576810-612x612.jpg)
+    no-repeat center center/cover;
+    height: 90vh
+}
+
+ .main-1{
+     border-bottom-right-radius: 800px;
+     /* \
+     /*  */ 
+     border-bottom-left-radius: 800px; 
+    border-bottom: 1px solid white;
+ }
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+      backdrop-filter: blur(20px);
+    color: white;
+    border-bottom: 5px solid white;
+    padding: 2rem 7rem;
+    position: sticky;
+    top: 0;
+     border-radius: 32px;
+}
+
+.logo a {
+    color: white;
+    text-decoration: none;
+    font-size: 2rem;
+    font-weight: 600;
+    font-weight: bold;
+}
+
+
+.nav-links ul {
+    display: flex;
+    list-style: none;
+     margin-right: 200px;
+}
+
+.nav-links li a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 2.5rem;
+   
+   white-space: nowrap;
+    display: block;
+    transition: background-color 0.3s ease;
+       font-size: 1.5rem;
+              border: 2px transparent;
+       font-weight: 900;
+border-radius: 32px;}
+
+.nav-links li a:hover {
+      color:  dodgerblue;
+             background-color: #555;    
+      /* // border: 1px solid white;  */
+}
+
+.hamburger-btn {
+    display: none; 
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.bar {
+    display: block;
+    width: 25px;
+    height: 3px;
+    background-color: white;
+    margin: 5px auto;
+    transition: all 0.3s ease-in-out;
+}
+
+.nav-links BUTTON{
+    background-color: red;
+    color: white;
+    /* margin-left: 40PX; */
+    padding: 20PX 35px;
+    transition: 0.5s all;
+    border: 2PX SOLID white;
+  
+}
+
+.nav-links BUTTON:hover{
+    background-color: aliceblue;
+    color:gray;
+}
+
+.main-1-content{
+    color: white;
+    margin-top: 300px;
+    margin-left: 0px;
+  font-family: "B612", sans-serif;
+}
+.main-1-content h1{
+color: aliceblue;
+/* text-align: center; */
+font-size: 80px;
+font-weight: 800;
+text-align: center;
+ border-radius: 20px;
+  margin: 0 150px;
+ backdrop-filter: blur(50px);
+
+    /* box-shadow: rgba(0, 0, 0, 0.45) 0px 25px 20px -20px; */
+
+letter-spacing: 3px;
+}
+.main-1-content h2{
+    margin: 0 150px;
+ backdrop-filter: blur(50px);
+ border-radius: 20px;
+ color: aliceblue;
+text-align: center;
+ font-size: 80px;
+ font-weight: 900;
+ /* box-shadow: rgba(0, 0, 0, 0.45) 0px 25px 20px -20px; */
+
+}
+.main-1-content{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.main-1-content BUTTON{
+      background-color: transparent;
+      border: 2PX SOLID white;
+      color: white;
+      padding: 30PX 60px;
+      margin: auto;
+      font-weight: 700;
+      margin-top: 100PX;
+      transition: all 0.5S;
+      font-size: 25PX;
+}
+.main-1-content BUTTON:hover{
+      background-color: aliceblue;
+      color: gray;
+}
+
+.main-2 img{
+    width: 100vw;
+    height: 70vh;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 768px) {
+
+    
+.main-1{
+    background: url(ASSETS/istockphoto-610576810-612x612.jpg)
+    no-repeat center center/cover;
+    height: 60vh;
+    width:80vw;
+
+}
+.navbar .logo{
+    font-size: 20px;
+}
+   
+    .nav-links {
+        display: none;
+        width: 100%;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        /* background-color: rgba(142, 180, 207, 0.916); */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        height: 100px;
+    }
+    
+    .nav-links.active {
+        display: block;
+    }
+
+    .nav-links ul {
+        flex-direction: column;
+        text-align: center;
+        padding: 0.5rem 0;
+         backdrop-filter: blur(20px);
+         background-color: #555;
+    }
+
+    .nav-links li a {
+        padding: 0.6rem;
+        border-bottom: 1px solid white;
+        color: dodgerblue;
+        border-radius: 0;
+    }
+    
+.nav-links ul {
+    display: flex;
+    list-style: none;
+     margin-right: 00px;
+}
+
+    .hamburger-btn {
+        display: block; 
+    }
+
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(2) {
+        opacity: 0;
+    }
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+    .nav-links button{
+    font-size: 20px;
+    font-weight: 500;
+    margin-left: 0px;
+}
+
+.main-1-content{
+  
+    display: flex;
+    justify-content: center;
+    align-self: center;
+}
+.main-1-content h1{
+    font-size: 25px;
+}
+.main-1-content h2{
+    font-size: 25px;
+}
+}

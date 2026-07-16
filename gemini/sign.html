@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+        }
+
+        .login-container {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Important for the slide effect */
+        }
+
+        .form-wrapper {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .form-wrapper.register-active {
+            transform: translateX(-100%);
+        }
+
+        .form-slide {
+            flex-shrink: 0;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 24px;
+            border-radius: 12px;
+            z-index: 1000;
+            animation: slideIn 0.5s forwards, fadeOut 3s forwards 2s;
+            transition: all 0.3s ease;
+        }
+
+        .message-success {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .message-error {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                top: -50px;
+                opacity: 0;
+            }
+            to {
+                top: 20px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+    <div class="login-container w-full max-w-sm rounded-2xl shadow-2xl space-y-6">
+        <div class="form-wrapper" id="formWrapper">
+            <!-- Login Form -->
+            <div id="loginSlide" class="form-slide">
+                <h2 class="text-3xl font-bold text-center text-white">Welcome Back</h2>
+                <p class="text-center text-gray-300">Please log in to your account</p>
+        
+                <form id="loginForm" class="space-y-4 mt-6">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-gray-300">Email Address</label>
+                        <input type="email" id="login-email" name="email" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+        
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-300">Password</label>
+                        <input type="password" id="login-password" name="password" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+        
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox"
+                                   class="h-4 w-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-300">Remember me</label>
+                        </div>
+                        <a href="#" class="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors">Forgot Password?</a>
+                    </div>
+        
+                    <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        Sign in
+                    </button>
+                </form>
+        
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-400">
+                        Don't have an account?
+                        <a href="#" id="showRegisterLink" class="font-medium text-blue-400 hover:text-blue-300 transition-colors">Sign up</a>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Registration Form -->
+            <div id="registerSlide" class="form-slide">
+                <h2 class="text-3xl font-bold text-center text-white">Create Account</h2>
+                <p class="text-center text-gray-300">Join us and start your journey</p>
+        
+                <form id="registerForm" class="space-y-4 mt-6">
+                    <div>
+                        <label for="register-name" class="block text-sm font-medium text-gray-300">Full Name</label>
+                        <input type="text" id="register-name" name="name" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="register-email" class="block text-sm font-medium text-gray-300">Email Address</label>
+                        <input type="email" id="register-email" name="email" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="register-password" class="block text-sm font-medium text-gray-300">Password</label>
+                        <input type="password" id="register-password" name="password" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="register-confirm-password" class="block text-sm font-medium text-gray-300">Confirm Password</label>
+                        <input type="password" id="register-confirm-password" name="confirm-password" required
+                               class="mt-1 block w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+        
+                    <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        Sign up
+                    </button>
+                </form>
+
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-400">
+                        Already have an account?
+                        <a href="#" id="showLoginLink" class="font-medium text-blue-400 hover:text-blue-300 transition-colors">Log in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message box container -->
+    <div id="messageBox" class="message-box"></div>
+
+    <script>w
+        const formWrapper = document.getElementById('formWrapper');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showRegisterLink = document.getElementById('showRegisterLink');
+        const showLoginLink = document.getElementById('showLoginLink');
+        const messageBox = document.getElementById('messageBox');
+        
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.className = `message-box message-${type}`;
+            messageBox.style.display = 'block';
+
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 5000);
+        }
+
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (email === 'test@example.com' && password === 'password123') {
+                showMessage('Login successful! Redirecting...', 'success');
+            } else {
+                showMessage('Invalid email or password. Please try again.', 'error');
+            }
+        });
+
+        registerForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match.', 'error');
+            } else {
+                // Dummy registration success
+                showMessage('Registration successful! You can now log in.', 'success');
+                // Auto-switch back to login form after a brief delay
+                setTimeout(() => {
+                    formWrapper.classList.remove('register-active');
+                }, 1000);
+            }
+        });
+
+        showRegisterLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            formWrapper.classList.add('register-active');
+        });
+
+        showLoginLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            formWrapper.classList.remove('register-active');
+        });
+    </script>
+</body>
+</html>

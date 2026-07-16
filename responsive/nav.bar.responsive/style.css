@@ -1,0 +1,514 @@
+
+
+
+@import url('https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400;1,700&family=Baloo+Bhaijaan+2:wght@400..800&family=Bebas+Neue&family=Dancing+Script:wght@400..700&family=Epunda+Sans:ital,wght@0,300..900;1,300..900&family=IM+Fell+Great+Primer+SC&family=Martel+Sans:wght@200;300;400;600;700;800;900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400;1,700&family=Baloo+Bhaijaan+2:wght@400..800&family=Bebas+Neue&family=Dancing+Script:wght@400..700&family=Epunda+Sans:ital,wght@0,300..900;1,300..900&family=IM+Fell+Great+Primer+SC&family=Martel+Sans:wght@200;300;400;600;700;800;900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+
+:root{
+    --hover:rgba(21, 197, 21, 0.592)
+    --black: rgb(10, 10, 10)
+}
+
+*{
+    margin: 0;
+ font-family: "B612", sans-serif;
+padding: 0;
+color: white;}
+
+body{
+    background-color: black;
+    background-color: rgb(10, 10, 10);
+}
+
+
+
+nav{
+  display: flex;
+   
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 100px;
+    font-family: "poppins";
+    /* background-image: linear-gradient(to bottom, black ,green); */
+    position: fixed;
+    margin-bottom: 300px
+ ;
+ width: 100%;
+ padding-bottom: 300px;
+ right: 250px;
+
+}
+.nav1 img{
+    height: 35px;
+}
+
+.nav1{
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   position: relative;
+   left: 250px;
+}
+.nav1 h1{
+    font-size: 1.5em;
+  
+    margin-left: 20px;
+    font-family: monospace;
+    font-weight: 700;
+}
+.nav1 img{
+    height: 45px;
+}
+.nav2{
+     display: flex
+    ;
+    align-items: center;
+    justify-content: center;
+    gap: 70px;
+    color: white;
+    font-size: 0.9em;
+    font-weight: 100;
+    /* margin-left: 300px; */
+    position: relative;
+    left: 200px;
+ 
+   
+}
+.nav3{
+    display: none;
+}
+.nav2 h4{
+    display: flex;
+    
+    cursor: pointer;
+    color: white;
+    font-size: 0.9em;
+    font-weight: 200;
+}
+.nav2 h4 i{
+    font-size: 20px;
+     transition: all 0.2s;
+} 
+.nav2 a{
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.nav2 h4:hover{
+    color: #02807f;
+  
+}
+.nav2 h5{
+    display: none;
+    background-color: white;
+}
+
+/* nav ki styling hogyi hai ab neeche ki rehti hai  */
+
+.main1{
+    padding-top: 150px;
+}
+.section1{
+    display: flex;
+    align-items: flex-start;
+   color: white;
+    justify-content: space-between;
+    padding: 15px 70px;
+    font-family: "poppins";
+ 
+}
+.left1{
+    width: 50%;
+}
+.left1 h1{
+    font-size: 35px;
+   line-height: 43px;
+}
+.tags{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.tags h4{
+    background-color:rgb(47, 44, 44);
+    font-size: 0.9em;
+    padding: 10px 20px;
+    font-weight: 500;
+    border-radius: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.left1 h5{
+    font-size: 1.5em;
+    font-weight: 500;
+    margin-top: 1em;
+
+}
+
+.left1 h5 span{
+    color: #02807f;
+}
+
+
+.btn{
+ 
+    margin-top: 0.4em;
+}
+
+.btn button{
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+.btn button{
+    background-color: #02807f;
+       padding: 10px 24px;
+       margin-left: 5px;
+       border-radius: 4px;
+       margin-top: 20px;
+}
+.left1 p{
+    color: #02807f;
+    margin-top: -3px;
+    font-size: 0.7em;
+   
+}
+
+.left1 h6{
+    font-size: 0.7em;
+    margin-top: 7px;
+}
+.left1 h6 span{
+    color: #02807f;
+}
+
+/* first section ki left ki styling hogi hai left reh ti hai  */
+
+.right1 img{
+    width: 600px;
+   
+   
+
+}
+.imgdown{
+     background-color:rgb(47, 44, 44) ;
+     display: grid;
+     grid-template-columns: repeat(2,1fr);
+     padding: 20px 30px;  
+     justify-content: space-between;
+  
+     column-gap: 30px;
+    
+}
+
+.imgdown h4{
+    background-color: rgb(27, 22, 22);
+    margin-left: 30px;
+    margin-bottom: 20px;
+    padding: 5px 10px;
+}
+
+.imgdown h4 span{
+    color: #219393;
+}
+.textimg{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+   flex-direction: column;
+}
+
+.textimg h1{
+      padding-top: 100px;
+      margin-top: 200px;
+      padding-bottom: 64px;
+    /* filter: blur(80px); */
+    position: absolute;
+    background-image: url(https://ik.imagekit.io/sheryians/Aptitude%20&%20Reasoning/bloomMask%20Large_lvwFbM14_l.png);
+    background-size: cover;
+    color: transparent;
+    background-clip: text;
+    font-size: 150px;
+    font-weight: 900;
+     white-space: nowrap;
+}
+.textimg span{
+    position: relative;
+    top:220px;
+    font-size: 40px;
+    white-space: nowrap;
+}
+
+
+.boxes{
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    margin-top: 100px;
+}
+.box{
+  
+  
+    border: 2px solid url(https://ik.imagekit.io/sheryians/Aptitude%20&%20Reasoning/bloomMask%20Large_lvwFbM14_l.png);
+    height: 250px;
+    width: 300px;
+    border-radius:32px ;
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ye media query lag gyi hai ab  */
+ 
+@media (max-width:600px) and (min-width:00px) {
+   nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+   }
+  
+    .tags{
+        display: flex;
+        flex-direction: row;
+    }
+    .tags h4{
+        padding: 5px 5px;
+        font-size: 0.7em;
+    }
+    .nav2 h4{
+        display: none;
+    }
+    .nav1 img{
+        height: 30px;
+    }
+    .nav3 h5{
+         font-size: 20px;
+        color: white;
+        display: block;
+        padding-left: 0px;
+       
+    
+    }
+    .nav3{
+          margin-left: 250px;
+    }
+    .nav1 h1{
+        font-size: 1em;
+    }
+    .nav3{
+        display: flex;
+        justify-content: space-around;
+
+    }
+    .nav3           h5{
+        margin-left: 40px;
+        position: relative;
+        right: 120px;
+       
+    
+    }
+   
+    
+.section1{
+   display: flex;
+   flex-direction: column-reverse;
+   padding: 15px 20px;
+    padding-left: 50px;
+}
+   .right1{
+    padding-bottom: 64px;
+    padding: 15px 20px;
+   }
+    
+.left1 h1{
+    font-size: 5vw;  
+  white-space: nowrap;
+  line-height: 0px;
+}
+
+    .btn{
+        display: flex;
+        margin-bottom: 0.7em;
+    }
+    .btn button{
+        padding: 0px 2px;
+        font-size: 0.5em;
+          
+    }
+    .btn a{
+          padding: 4px 4px;
+        font-size: 0.57em;
+     
+    }
+    .right1{
+         margin-top: -80px;
+    margin-bottom: 32px;
+    }
+    .textimg{display: flex;
+        flex-direction: column;
+
+    }
+  .text{
+    font-size: 50px;
+  }
+
+  
+.textimg h1{
+    font-size: 100px;
+}
+.textimg span{
+    text-align: center;
+    font-size: 30px;
+margin-top: -40px;
+}
+} 
+
+
+
+
+
+
+
+@media (max-width:1400px) and(min-width:800px) {
+    
+.left1 h1{
+    font-size: 2vw;
+   
+}
+.nav2 h4{
+    gap: 10px;
+}
+
+/* .section1{
+    display: grid;
+    grid-template-rows: repeat(2,1fr);
+} */
+    
+}
+
+
+
+
+
+
+
+@media (max-width:800px) and (min-width:300px) {
+     nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+   }
+   .nav{
+    margin-bottom: -40px;
+   }
+   
+.right1{
+    margin-top: -80px;
+    margin-bottom: 64px;
+ }
+ 
+    .nav2 h4{
+        display: none;
+    }
+    .nav1 img{
+        height: 30px;
+    }
+    .nav3 h5{
+         font-size: 20px;
+        color: white;
+        display: block;
+        padding-left: 0px;
+        /* margin-left: 70px;
+        position: relative;
+        /* right: 50px; */
+        gap: 20px;
+    }
+    .nav3{
+        margin-left: 370px;
+    }
+    .mushkil{
+        margin-left: -20px;
+        position: relative;
+        right: 20px;
+    }
+    .nav1 h1{
+        font-size: 1em;
+    }
+    .nav3{
+        display: flex;
+        justify-content: space-around;
+        
+
+    }
+    /* .nav3           h5{
+        margin-left: 40px;
+        position: relative;
+        right: 200px;
+    
+    } */
+.left1 h1{
+    font-size: 18px;
+    line-height: 35px;
+   
+}
+
+.section1{
+   display: flex;
+   flex-direction: column-reverse;
+}
+   /* .right1{
+    padding-bottom: 100px;
+   }
+       */
+.section1{
+   display: flex;
+   flex-direction: column-reverse;
+   padding: 20px 25px;
+    padding-left: 50px;
+}
+   .right1{
+    padding-bottom: 64px;
+    padding: 15px 20px;
+   }
+    
+.left1 h1{
+    font-size: 5vw;  
+  white-space: nowrap;
+ 
+}
+
+    .btn{
+        display: flex;
+        margin-bottom: 0.7em;
+    }
+    .btn button{
+        padding: 7px 7px;
+        font-size: 1.3em;
+        
+        display: flex;
+    }
+
+  
+.textimg h1{
+    font-size: 100px;
+}
+.textimg span{
+    text-align: center;
+    font-size: 30px;
+margin-top: -40px;
+}
+
+}

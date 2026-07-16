@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academica Pro - School Management Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, query, where, getDocs, orderBy, limit, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables are provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth;
+        let userId = null;
+        let isUserAuthenticated = false; // Tracks if user is a signed-in (non-anonymous) user
+        let isAuthReady = false; // Tracks if the initial auth check is complete
+
+        setLogLevel('debug'); // Enable detailed Firebase logging
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loadingIndicator = document.getElementById('loading-indicator');
+            loadingIndicator.classList.remove('hidden');
+
+            try {
+                // 1. Initialize Firebase
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // 2. Initial Auth Setup (Use provided token or sign in anonymously)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    // Sign in anonymously if no token is provided
+                    await signInAnonymously(auth);
+                }
+
+                // 3. Auth State Listener
+                onAuthStateChanged(auth, (user) => {
+                    userId = user ? user.uid : null;
+                    isUserAuthenticated = user && !user.isAnonymous;
+                    isAuthReady = true;
+
+                    console.log(`[Auth] State Ready. User ID: ${userId}, Authenticated: ${isUserAuthenticated}`);
+
+                    updateUI();
+                    loadingIndicator.classList.add('hidden');
+
+                    if (isAuthReady) {
+                        setupAnnouncementListener();
+                        // Only attempt to set profile data for non-anonymous users
+                        if (isUserAuthenticated) {
+                             setupProfileData(user);
+                        }
+                    }
+                });
+
+            } catch (e) {
+                console.error("Initialization ERROR:", e);
+                loadingIndicator.classList.add('hidden');
+                document.body.innerHTML = `<div class="p-8 bg-red-900 text-red-300 text-center text-xl">
+                    Application Failed to Load. Check console for details. Error: ${e.message}
+                </div>`;
+            }
+        });
+
+        // --- UI & Utility Functions ---
+
+        function updateUI() {
+            const authButton = document.getElementById('auth-button');
+            const dashboardLink = document.getElementById('dashboard-link');
+            const dashboardSection = document.getElementById('dashboard');
+            const profileEmail = document.getElementById('profile-email');
+            const authStatusText = document.getElementById('auth-status-text');
+
+            if (isUserAuthenticated) {
+                // Logged In (Real User)
+                authButton.textContent = 'Sign Out';
+                authButton.onclick = handleSignOut;
+                dashboardLink.classList.remove('hidden');
+                dashboardSection.style.display = 'block';
+                profileEmail.textContent = auth.currentUser.email || 'Student Dashboard';
+            } else {
+                 // Guest or Anonymous User (Show sign-in/up options)
+                authButton.textContent = 'Sign In / Up';
+                authButton.onclick = () => showModal('auth-modal');
+                dashboardLink.classList.add('hidden');
+                dashboardSection.style.display = 'none'; // Hide dashboard for guests
+                profileEmail.textContent = 'Guest User';
+            }
+            authStatusText.textContent = authButton.textContent;
+        }
+
+        window.updateUI = updateUI;
+        window.handleSignUp = handleSignUp;
+        window.handleSignIn = handleSignIn;
+        window.handleSignOut = handleSignOut;
+        window.showModal = (id) => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                document.body.classList.add('overflow-hidden');
+                document.getElementById('auth-message').textContent = '';
+            }
+        };
+        window.hideModal = (id) => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                document.body.classList.remove('overflow-hidden');
+            }
+        };
+        window.switchAuthForm = (isLogin) => {
+            document.getElementById('login-form-wrapper').classList.toggle('hidden', !isLogin);
+            document.getElementById('signup-form-wrapper').classList.toggle('hidden', isLogin);
+        };
+
+        // --- Firebase Auth Handlers ---
+
+        async function handleSignUp(event) {
+            event.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const authMessage = document.getElementById('auth-message');
+            authMessage.textContent = 'Creating account...';
+
+            if (password.length < 6) {
+                authMessage.textContent = 'Password must be at least 6 characters.';
+                return;
+            }
+
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                authMessage.textContent = 'Success! Signed in.';
+                hideModal('auth-modal');
+            } catch (error) {
+                console.error("Signup failed:", error);
+                authMessage.textContent = `Signup failed: ${error.message.replace('Firebase: Error (auth/', '').replace(/-\w+)\./, '').replace('auth/', '')}`;
+            }
+        }
+
+        async function handleSignIn(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const authMessage = document.getElementById('auth-message');
+            authMessage.textContent = 'Signing in...';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                authMessage.textContent = 'Signed in successfully!';
+                hideModal('auth-modal');
+            } catch (error) {
+                console.error("Sign-in failed:", error);
+                authMessage.textContent = `Sign-in failed: ${error.message.replace('Firebase: Error (auth/', '').replace(/-\w+)\./, '').replace('auth/', '')}`;
+            }
+        }
+
+        async function handleSignOut() {
+            try {
+                await signOut(auth);
+                // After signing out, immediately sign in anonymously to maintain an active session for public data
+                await signInAnonymously(auth);
+            } catch (error) {
+                console.error("Sign-out failed:", error);
+            }
+        }
+
+        // --- Firestore Profile Setup (Private Data) ---
+
+        async function setupProfileData(user) {
+            if (user && !user.isAnonymous) {
+                const userDocRef = doc(db, `/artifacts/${appId}/users/${user.uid}/profile/details`);
+                try {
+                    // Ensures the user document exists upon first sign-in
+                    await setDoc(userDocRef, {
+                        lastLogin: new Date(),
+                        studentId: 'S' + Math.floor(Math.random() * 9000 + 1000), // Dummy ID
+                        coursesEnrolled: ['Math', 'Science', 'History'],
+                        username: user.email.split('@')[0]
+                    }, { merge: true });
+                } catch (error) {
+                    console.error("Error setting profile data:", error);
+                }
+            }
+        }
+
+        // --- Real-time Announcements Listener (Public Data) ---
+
+        function setupAnnouncementListener() {
+            const announcementsList = document.getElementById('announcements-list');
+            // Query public collection
+            const q = query(collection(db, `/artifacts/${appId}/public/data/announcements`), orderBy('date', 'desc'), limit(10));
+
+            onSnapshot(q, (querySnapshot) => {
+                let html = '';
+                if (querySnapshot.empty) {
+                    html = '<p class="text-gray-400 text-center py-4 col-span-2">No new tests or announcements at this time. Stay tuned!</p>';
+                } else {
+                    querySnapshot.forEach((doc) => {
+                        const data = doc.data();
+                        const type = data.type || 'General';
+                        const dateObj = data.date?.toDate ? data.date.toDate() : new Date();
+                        const dateString = dateObj.toLocaleDateString();
+
+                        // Conditional styling based on announcement type
+                        let typeClass;
+                        if (type === 'Test') {
+                            typeClass = 'bg-red-500/10 text-red-400 ring-red-500';
+                        } else if (type === 'Paper') {
+                            typeClass = 'bg-blue-500/10 text-blue-400 ring-blue-500';
+                        } else {
+                            typeClass = 'bg-emerald-500/10 text-emerald-400 ring-emerald-500';
+                        }
+
+                        html += `
+                            <div class="p-4 border-l-4 border-emerald-500 shadow-xl rounded-lg bg-gray-800 ring-1 ring-gray-700 mb-4 transform transition duration-500 hover:scale-[1.02] hover:shadow-2xl">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-gray-100">${data.title}</h3>
+                                    <span class="px-3 py-1 text-xs font-semibold rounded-full uppercase ${typeClass} ring-1">${type}</span>
+                                </div>
+                                <p class="mt-2 text-gray-400">${data.content}</p>
+                                <p class="mt-3 text-sm text-gray-500">Due Date: ${dateString}</p>
+                            </div>
+                        `;
+                    });
+                }
+                announcementsList.innerHTML = html;
+            }, (error) => {
+                console.error("Error listening to announcements:", error);
+                announcementsList.innerHTML = '<p class="text-red-400 text-center py-4 col-span-2">Failed to load announcements. Please check connection.</p>';
+            });
+
+            // Run once to ensure there is initial data if the collection is empty
+            checkAndAddDummyAnnouncements();
+        }
+
+        async function checkAndAddDummyAnnouncements() {
+            const announcementsRef = collection(db, `/artifacts/${appId}/public/data/announcements`);
+            const querySnapshot = await getDocs(announcementsRef);
+
+            if (querySnapshot.empty) {
+                const dummyAnnouncements = [
+                    { title: "Physics Unit 3 Test", content: "Covers chapters on Thermodynamics and Wave Optics.", date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), type: "Test" },
+                    { title: "History Research Paper Due", content: "Submit your 1500-word paper on 'The Industrial Revolution'.", date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), type: "Paper" },
+                    { title: "Math Quiz on Algebra", content: "Short quiz (15 questions) covering linear equations and polynomials this Friday.", date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), type: "Test" },
+                    { title: "Year-End Exhibition Project", content: "All final projects for the Annual Exhibition must be registered by next week.", date: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000), type: "General" }
+                ];
+                for (const data of dummyAnnouncements) {
+                    // Use addDoc to automatically generate an ID
+                    await addDoc(announcementsRef, data);
+                }
+                console.log("[Firestore] Added dummy announcements.");
+            }
+        }
+
+        // --- Scroll Animation Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+             const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.add('opacity-0', 'transition', 'duration-1000', 'transform', 'translate-y-10');
+                observer.observe(section);
+            });
+        });
+    </script>
+    <style>
+        /* Custom CSS for Animations and Look & Feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark Gray / Near Black */
+            color: #f3f4f6; /* Light Gray Text */
+        }
+        .section-separator {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #059669); /* Emerald Green Gradient */
+            margin: 2rem auto;
+            border-radius: 9999px;
+        }
+
+        /* Fade-in animation class applied by JS */
+        .animate-in {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Hero section background for 'hot' feel */
+        #hero {
+            background: linear-gradient(135deg, #052e16, #065f46); /* Dark Green to Emerald */
+            background-size: 400% 400%;
+            animation: gradient-shift 10s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card-hover {
+            transition: transform 0.5s, box-shadow 0.5s;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Custom Scrollbar for sleek look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #10b981; /* Emerald 500 */
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <!-- Loading Indicator - Shown until Firebase Auth state is ready -->
+    <div id="loading-indicator" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/95 transition duration-500 hidden">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-500"></div>
+            <p class="mt-4 text-emerald-400 font-semibold">Initializing Portal...</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-gray-900 shadow-xl transition duration-300 border-b border-emerald-700">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#hero" class="text-2xl font-extrabold text-emerald-400 tracking-tight">Academica Pro</a>
+                </div>
+
+                <!-- Nav Links (Desktop) -->
+                <div class="hidden md:flex space-x-6 lg:space-x-10">
+                    <a href="#hero" class="nav-link text-gray-300 hover:text-emerald-400 transition">Home</a>
+                    <a href="#announcements" class="nav-link text-gray-300 hover:text-emerald-400 transition">Tests & Papers</a>
+                    <a href="#courses" class="nav-link text-gray-300 hover:text-emerald-400 transition">Courses</a>
+                    <a href="#faculty" class="nav-link text-gray-300 hover:text-emerald-400 transition">Faculty</a>
+                    <a href="#contact" class="nav-link text-gray-300 hover:text-emerald-400 transition">Contact</a>
+                    <!-- Dashboard Link (Hidden by default for guests/anon) -->
+                    <a href="#dashboard" id="dashboard-link" class="nav-link hidden text-gray-300 hover:text-emerald-400 transition">Dashboard</a>
+                </div>
+
+                <!-- Auth Button -->
+                <div class="flex items-center">
+                    <button id="auth-button" class="px-4 py-2 text-sm font-medium rounded-full bg-emerald-600 text-gray-900 hover:bg-emerald-700 transition duration-300 shadow-md">
+                        Sign In / Up
+                    </button>
+                    <button class="md:hidden p-2 text-gray-400 hover:text-gray-200 ml-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section id="hero" class="py-20 sm:py-32 lg:py-40 text-white text-center">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold mb-4 leading-tight text-emerald-300">
+                Your Future Starts Here.
+            </h1>
+            <p class="text-xl sm:text-2xl font-light mb-8 opacity-90 text-gray-200">
+                The leading platform for student management, assignments, and real-time announcements.
+            </p>
+            <button onclick="showModal('auth-modal')" class="bg-emerald-500 text-gray-900 px-8 py-4 text-lg font-semibold rounded-full shadow-lg hover:bg-emerald-400 transform transition duration-500 hover:scale-105 border-2 border-emerald-300">
+                <span id="auth-status-text">Sign In / Up</span> Now
+            </button>
+        </div>
+    </section>
+
+    <!-- 2. Dashboard (Conditional - Only for Logged-in Users) -->
+    <section id="dashboard" class="py-20 bg-gray-900" style="display: none;">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-emerald-400 mb-6">Student Dashboard</h2>
+            <p class="text-center text-xl text-gray-400 mb-12">Welcome back, <span id="profile-email" class="font-bold text-emerald-500">Guest User</span>! Here are your personalized updates.</p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Quick Info Card -->
+                <div class="p-6 bg-gray-800 rounded-xl shadow-xl border-t-4 border-emerald-500 card-hover">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-3">Upcoming Deadline</h3>
+                    <p class="text-3xl font-bold text-red-400">May 15th</p>
+                    <p class="text-gray-400">Chemistry Lab Report Submission</p>
+                </div>
+                <!-- Grades Overview -->
+                <div class="p-6 bg-gray-800 rounded-xl shadow-xl border-t-4 border-emerald-600 card-hover">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-3">Overall GPA</h3>
+                    <p class="text-4xl font-extrabold text-emerald-500">3.85</p>
+                    <p class="text-gray-400">Based on latest semester results.</p>
+                </div>
+                <!-- Enrollment Info -->
+                <div class="p-6 bg-gray-800 rounded-xl shadow-xl border-t-4 border-green-700 card-hover">
+                    <h3 class="text-2xl font-semibold text-emerald-400 mb-3">Enrolled Courses</h3>
+                    <p class="text-gray-400">Math, English Literature, Computer Science, Biology.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Announcements (Tests & Papers) - Public Data -->
+    <section id="announcements" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-gray-100 mb-6">Latest Tests & Papers</h2>
+            <div class="section-separator"></div>
+            <p class="text-center text-xl text-gray-400 mb-12">Stay ahead! Real-time updates on all upcoming exams, quizzes, and project submission deadlines.</p>
+
+            <div id="announcements-list" class="grid md:grid-cols-2 gap-6">
+                <!-- Announcements populated by JavaScript onSnapshot listener -->
+                <p class="text-center col-span-2 text-gray-500">Loading announcements...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Courses (1st of 10) -->
+    <section id="courses" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-emerald-400 mb-6">Our Diverse Courses</h2>
+            <p class="text-center text-xl text-gray-400 mb-12">From foundational subjects to advanced electives, we cover it all.</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border-b-4 border-sky-500">
+                    <h3 class="text-2xl font-semibold mb-2 text-sky-400">Science Stream</h3>
+                    <p class="text-gray-400">Physics, Chemistry, Biology, Advanced Mathematics. Focus on critical thinking and lab work.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border-b-4 border-emerald-500">
+                    <h3 class="text-2xl font-semibold mb-2 text-emerald-400">Commerce Stream</h3>
+                    <p class="text-gray-400">Economics, Accounting, Business Studies, Entrepreneurship. Preparing future financial leaders.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border-b-4 border-amber-500">
+                    <h3 class="text-2xl font-semibold mb-2 text-amber-400">Arts & Humanities</h3>
+                    <p class="text-gray-400">History, Literature, Psychology, Fine Arts. Cultivating creativity and societal awareness.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Mission & Vision (2nd of 10) -->
+    <section id="mission" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-4 max-w-6xl text-center">
+            <h2 class="text-4xl font-extrabold text-gray-100 mb-6">Our Core Mission</h2>
+            <div class="section-separator"></div>
+            <p class="text-2xl text-emerald-300 italic max-w-3xl mx-auto">
+                "To foster a challenging yet supportive environment that inspires students to achieve academic excellence and become responsible, ethical citizens."
+            </p>
+            <div class="mt-8 text-gray-300 max-w-4xl mx-auto grid md:grid-cols-2 gap-6">
+                <div class="p-6 bg-gray-900 rounded-xl shadow-md border-l-4 border-emerald-500">
+                    <h4 class="font-bold text-lg text-emerald-400 mb-1">Vision</h4>
+                    <p>To be recognized as a premier institution for innovative learning and character development.</p>
+                </div>
+                <div class="p-6 bg-gray-900 rounded-xl shadow-md border-l-4 border-emerald-600">
+                    <h4 class="font-bold text-lg text-emerald-400 mb-1">Values</h4>
+                    <p>Integrity, Respect, Perseverance, and a lifelong commitment to learning.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Faculty Spotlight (3rd of 10) -->
+    <section id="faculty" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-emerald-400 mb-6">Meet Our Dedicated Faculty</h2>
+            <p class="text-center text-xl text-gray-400 mb-12">Our teachers are experts in their fields and passionate mentors.</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg text-center card-hover">
+                    <img src="https://placehold.co/100x100/10b981/ffffff?text=Dr.S" onerror="this.src='https://placehold.co/100x100/10b981/ffffff?text=Dr.S'" alt="Faculty 1" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover ring-4 ring-emerald-500">
+                    <h4 class="font-bold text-xl text-gray-100">Dr. Anya Sharma</h4>
+                    <p class="text-emerald-400 text-sm">Head of Science</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg text-center card-hover">
+                    <img src="https://placehold.co/100x100/10b981/ffffff?text=Mr.D" onerror="this.src='https://placehold.co/100x100/10b981/ffffff?text=Mr.D'" alt="Faculty 2" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover ring-4 ring-emerald-500">
+                    <h4 class="font-bold text-xl text-gray-100">Mr. David Lee</h4>
+                    <p class="text-emerald-400 text-sm">History Specialist</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg text-center card-hover">
+                    <img src="https://placehold.co/100x100/10b981/ffffff?text=Ms.J" onerror="this.src='https://placehold.co/100x100/10b981/ffffff?text=Ms.J'" alt="Faculty 3" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover ring-4 ring-emerald-500">
+                    <h4 class="font-bold text-xl text-gray-100">Ms. Jane Kim</h4>
+                    <p class="text-emerald-400 text-sm">English Literature</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg text-center card-hover">
+                    <img src="https://placehold.co/100x100/10b981/ffffff?text=Eng.M" onerror="this.src='https://placehold.co/100x100/10b981/ffffff?text=Eng.M'" alt="Faculty 4" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover ring-4 ring-emerald-500">
+                    <h4 class="font-bold text-xl text-gray-100">Eng. Mark Chen</h4>
+                    <p class="text-emerald-400 text-sm">IT & Robotics</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Campus Life (4th of 10) -->
+    <section id="campus" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-gray-100 mb-6">Vibrant Campus Life</h2>
+            <div class="section-separator"></div>
+            <p class="text-center text-xl text-gray-400 mb-12">Beyond academics: exploring passions, building friendships.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="rounded-xl overflow-hidden shadow-xl hover:shadow-2xl card-hover">
+                    <img src="https://placehold.co/600x400/0f172a/10b981?text=Robotics+Club" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Robotics+Club'" alt="Robotics Club" class="w-full h-64 object-cover">
+                    <div class="p-6 bg-gray-900">
+                        <h3 class="text-xl font-semibold text-emerald-400">Robotics & Coding</h3>
+                        <p class="text-gray-400 mt-2">Where theory meets practice in our state-of-the-art tech lab.</p>
+                    </div>
+                </div>
+                <div class="rounded-xl overflow-hidden shadow-xl hover:shadow-2xl card-hover">
+                    <img src="https://placehold.co/600x400/0f172a/10b981?text=Sports+Day" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Sports+Day'" alt="Sports Day" class="w-full h-64 object-cover">
+                    <div class="p-6 bg-gray-900">
+                        <h3 class="text-xl font-semibold text-emerald-400">Sports & Athletics</h3>
+                        <p class="text-gray-400 mt-2">Promoting teamwork and health through diverse sports programs.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Student Testimonials (5th of 10) -->
+    <section id="testimonials" class="py-20 bg-emerald-700 text-white">
+        <div class="container mx-auto px-4 max-w-5xl">
+            <h2 class="text-4xl font-extrabold text-center mb-6 text-gray-900">What Our Students Say</h2>
+            <div class="section-separator bg-gray-900"></div>
+            <div class="grid md:grid-cols-3 gap-8 mt-12">
+                <blockquote class="bg-gray-900 p-6 rounded-xl shadow-lg text-gray-200 card-hover border-t-4 border-emerald-400">
+                    <p class="italic mb-4">"The real-time test announcements here make planning my study schedule so much easier. A game changer!"</p>
+                    <footer class="font-bold text-emerald-400">- Maya J., Grade 11</footer>
+                </blockquote>
+                <blockquote class="bg-gray-900 p-6 rounded-xl shadow-lg text-gray-200 card-hover border-t-4 border-emerald-400">
+                    <p class="italic mb-4">"Amazing teachers and a genuinely supportive community. I feel prepared for anything."</p>
+                    <footer class="font-bold text-emerald-400">- Alex K., Grade 12</footer>
+                </blockquote>
+                <blockquote class="bg-gray-900 p-6 rounded-xl shadow-lg text-gray-200 card-hover border-t-4 border-emerald-400">
+                    <p class="italic mb-4">"The dashboard helped me track my grades and deadlines effectively. Love the modern interface!"</p>
+                    <footer class="font-bold text-emerald-400">- Ben T., Grade 10</footer>
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Events Calendar (6th of 10) -->
+    <section id="events" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-gray-100 mb-6">Upcoming School Events</h2>
+            <p class="text-center text-xl text-gray-400 mb-12">Mark your calendars for key academic and extracurricular highlights.</p>
+
+            <div class="space-y-6 max-w-3xl mx-auto">
+                <div class="flex items-center p-4 bg-gray-800 rounded-xl shadow-md border-l-8 border-red-500 hover:shadow-lg transition duration-300">
+                    <div class="flex-shrink-0 bg-red-600 text-white w-16 h-16 rounded-lg flex flex-col justify-center items-center font-bold mr-4">
+                        <span class="text-xs">OCT</span>
+                        <span class="text-xl">18</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-100">Parents-Teacher Meeting</h3>
+                        <p class="text-gray-400 text-sm">All grades. Time slots available for booking online.</p>
+                    </div>
+                </div>
+                <div class="flex items-center p-4 bg-gray-800 rounded-xl shadow-md border-l-8 border-emerald-500 hover:shadow-lg transition duration-300">
+                    <div class="flex-shrink-0 bg-emerald-600 text-white w-16 h-16 rounded-lg flex flex-col justify-center items-center font-bold mr-4">
+                        <span class="text-xs">NOV</span>
+                        <span class="text-xl">05</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-100">Annual Science Fair</h3>
+                        <p class="text-gray-400 text-sm">Submit project proposals by next week.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. Technology in Education (7th of 10) -->
+    <section id="technology" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-gray-100 mb-6">Future-Ready Technology</h2>
+            <div class="section-separator"></div>
+            <div class="max-w-4xl mx-auto text-center">
+                <p class="text-xl text-gray-400 mb-8">We integrate cutting-edge technology to enhance learning and prepare students for the digital world.</p>
+                <div class="grid sm:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-xl bg-gray-900 shadow-md border-b-2 border-sky-400">
+                        <h4 class="font-bold text-lg text-sky-400 mb-1">E-Learning Resources</h4>
+                        <p class="text-gray-300 text-sm">Access to digital textbooks and a vast library of online resources.</p>
+                    </div>
+                    <div class="p-6 rounded-xl bg-gray-900 shadow-md border-b-2 border-emerald-400">
+                        <h4 class="font-bold text-lg text-emerald-400 mb-1">AI-Powered Tools</h4>
+                        <p class="text-gray-300 text-sm">Personalized tutoring and feedback through intelligent systems.</p>
+                    </div>
+                    <div class="p-6 rounded-xl bg-gray-900 shadow-md border-b-2 border-yellow-400">
+                        <h4 class="font-bold text-lg text-yellow-400 mb-1">Secure Management Portal</h4>
+                        <p class="text-gray-300 text-sm">The platform you're using: secure, fast, and real-time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Academic Departments (8th of 10) -->
+    <section id="departments" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center text-emerald-400 mb-6">Academic Departments</h2>
+            <p class="text-center text-xl text-gray-400 mb-12">Specialized focus areas driving intellectual growth.</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-5 py-2 rounded-full bg-emerald-800 text-emerald-200 font-medium shadow-sm transition duration-300 hover:bg-emerald-700">Mathematics</span>
+                <span class="px-5 py-2 rounded-full bg-red-800 text-red-200 font-medium shadow-sm transition duration-300 hover:bg-red-700">Sciences</span>
+                <span class="px-5 py-2 rounded-full bg-blue-800 text-blue-200 font-medium shadow-sm transition duration-300 hover:bg-blue-700">Languages</span>
+                <span class="px-5 py-2 rounded-full bg-yellow-800 text-yellow-200 font-medium shadow-sm transition duration-300 hover:bg-yellow-700">Social Studies</span>
+                <span class="px-5 py-2 rounded-full bg-purple-800 text-purple-200 font-medium shadow-sm transition duration-300 hover:bg-purple-700">Creative Arts</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. Admissions Info (9th of 10) -->
+    <section id="admissions" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-4 max-w-4xl text-center p-10 rounded-xl shadow-2xl bg-gradient-to-br from-gray-900 to-emerald-900 border-t-8 border-emerald-500">
+            <h2 class="text-4xl font-extrabold text-gray-100 mb-4">Ready to Join Academica Pro?</h2>
+            <p class="text-xl text-gray-300 mb-8">Our admission window for the upcoming academic year is now open. Find out how to apply today.</p>
+            <a href="#contact" class="inline-block bg-emerald-500 text-gray-900 px-8 py-3 text-lg font-semibold rounded-full shadow-xl hover:bg-emerald-400 transition duration-500">
+                Request an Application Kit
+            </a>
+        </div>
+    </section>
+
+    <!-- 13. Contact Us (10th of 10) -->
+    <section id="contact" class="py-20 bg-gray-900 text-white">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <h2 class="text-4xl font-extrabold text-center mb-6 text-gray-100">Get in Touch</h2>
+            <div class="section-separator"></div>
+            <div class="grid md:grid-cols-2 gap-12 mt-12">
+                <!-- Contact Form -->
+                <div class="p-8 bg-gray-800 rounded-xl shadow-2xl">
+                    <form onsubmit="event.preventDefault(); window.alert('Message sent successfully! We will respond shortly. (Note: Using custom UI instead of alert() is recommended in a real app)');">
+                        <div class="mb-4">
+                            <label for="name" class="block text-sm font-medium mb-1 text-gray-300">Full Name</label>
+                            <input type="text" id="name" required class="w-full p-3 rounded-lg bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-emerald-400">
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block text-sm font-medium mb-1 text-gray-300">Email Address</label>
+                            <input type="email" id="email" required class="w-full p-3 rounded-lg bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-emerald-400">
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block text-sm font-medium mb-1 text-gray-300">Your Message</label>
+                            <textarea id="message" rows="4" required class="w-full p-3 rounded-lg bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-emerald-400"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 text-gray-900 py-3 rounded-lg font-semibold hover:bg-emerald-500 transition duration-300">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Info -->
+                <div class="space-y-6 flex flex-col justify-center">
+                    <div class="flex items-center space-x-4">
+                        <svg class="w-8 h-8 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.744 4.466A1 1 0 018 9a1 1 0 01-.06.357l-1.41 1.41a12.002 12.002 0 0010.583 10.583l1.41-1.41A1 1 0 0115 13.903a1 1 0 01.836-.986l4.466-.744A1 1 0 0122 13v2.153a1 1 0 01-1 1H3a1 1 0 01-1-1V3z"></path></svg>
+                        <div>
+                            <p class="font-semibold text-gray-100">Phone</p>
+                            <p class="text-emerald-200">+1 (555) 123-4567</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <svg class="w-8 h-8 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>
+                        <div>
+                            <p class="font-semibold text-gray-100">Email</p>
+                            <p class="text-emerald-200">admissions@academicapro.edu</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <svg class="w-8 h-8 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
+                        <div>
+                            <p class="font-semibold text-gray-100">Address</p>
+                            <p class="text-emerald-200">45 Learning Lane, Knowledge City, World</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-950 text-white py-10">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Logo & Motto -->
+                <div>
+                    <h3 class="text-2xl font-extrabold text-emerald-400 mb-3">Academica Pro</h3>
+                    <p class="text-gray-400 text-sm">Empowering the next generation of leaders and innovators.</p>
+                </div>
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#announcements" class="hover:text-emerald-400 transition">Announcements</a></li>
+                        <li><a href="#courses" class="hover:text-emerald-400 transition">Course Catalog</a></li>
+                        <li><a href="#admissions" class="hover:text-emerald-400 transition">Admissions</a></li>
+                        <li><a href="#mission" class="hover:text-emerald-400 transition">Our Vision</a></li>
+                    </ul>
+                </div>
+                 <!-- Resources -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-3">Student Resources</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-emerald-400 transition">Library Access</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition">LMS Login</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition">Support Center</a></li>
+                    </ul>
+                </div>
+                <!-- Contact Info (Repeat for visibility) -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-3">Get Help</h4>
+                    <p class="text-gray-400">Email: info@academicapro.edu</p>
+                    <p class="text-gray-400">Phone: +1 (555) 123-4567</p>
+                    <div class="mt-4 flex space-x-4">
+                        <!-- Simple Social Icons -->
+                        <a href="#" class="text-gray-400 hover:text-emerald-400 transition">FB</a>
+                        <a href="#" class="text-gray-400 hover:text-emerald-400 transition">TW</a>
+                        <a href="#" class="text-gray-400 hover:text-emerald-400 transition">IG</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-10 pt-6 text-center text-sm text-gray-500">
+                &copy; 2024 Academica Pro. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-gray-800 rounded-xl shadow-2xl w-full max-w-md mx-4 transform scale-100 transition-transform duration-300 border-t-4 border-emerald-500">
+            <div class="p-8">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-3xl font-extrabold text-emerald-400">Student Access</h3>
+                    <button onclick="hideModal('auth-modal')" class="text-gray-400 hover:text-gray-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Auth Message Area -->
+                <p id="auth-message" class="text-sm text-red-400 mb-4 font-medium"></p>
+
+                <!-- Login Form -->
+                <div id="login-form-wrapper">
+                    <form onsubmit="handleSignIn(event)">
+                        <div class="mb-4">
+                            <label for="login-email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                            <input type="email" id="login-email" required class="w-full p-3 border border-gray-700 bg-gray-900 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="login-password" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                            <input type="password" id="login-password" required class="w-full p-3 border border-gray-700 bg-gray-900 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 text-gray-900 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-300 shadow-md">
+                            Sign In
+                        </button>
+                    </form>
+                    <p class="mt-4 text-center text-sm text-gray-400">
+                        Don't have an account?
+                        <button onclick="switchAuthForm(false)" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Sign Up</button>
+                    </p>
+                </div>
+
+                <!-- Signup Form (Hidden by default) -->
+                <div id="signup-form-wrapper" class="hidden">
+                    <form onsubmit="handleSignUp(event)">
+                        <div class="mb-4">
+                            <label for="signup-email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                            <input type="email" id="signup-email" required class="w-full p-3 border border-gray-700 bg-gray-900 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="signup-password" class="block text-sm font-medium text-gray-300 mb-1">Password (min 6 chars)</label>
+                            <input type="password" id="signup-password" required class="w-full p-3 border border-gray-700 bg-gray-900 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 text-gray-900 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-300 shadow-md">
+                            Create Account
+                        </button>
+                    </form>
+                    <p class="mt-4 text-center text-sm text-gray-400">
+                        Already have an account?
+                        <button onclick="switchAuthForm(true)" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Sign In</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

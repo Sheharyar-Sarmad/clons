@@ -1,0 +1,232 @@
+/* --- Global & Body Styles --- */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    margin: 0;
+    padding: 100px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background-color: #fff;
+    padding: 30px;
+    height: fit-content;
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #4a4e69;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+/* --- Input and Button Area --- */
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: stretch; 
+}
+
+#task-input {
+    flex-grow: 1;
+    padding: 12px 15px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+#scheduled-time-input {
+    padding: 12px 15px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 1em;
+    width: 120px; 
+    box-sizing: border-box;
+}
+
+#task-input:focus, #scheduled-time-input:focus {
+    border-color: #5a189a;
+    outline: none;
+}
+
+.add-btn {
+    padding: 12px 20px;
+    background-color: #5a189a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+.add-btn:hover {
+    background-color: #461278;
+}
+
+.add-btn:active {
+    transform: scale(0.98);
+}
+
+/* --- Task List Styles --- */
+#task-list {
+    list-style: none;
+    padding: 0;
+}
+
+#task-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    background-color: #fcfcfc;
+    border-radius: 8px;
+    border-left: 5px solid #5a189a; 
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+/* Task Info Container (holds text and scheduled time) */
+.task-info {
+    flex-grow: 1; 
+    margin-right: 15px; 
+}
+
+.task-info strong {
+    display: block;
+    font-size: 1.1em;
+    word-wrap: break-word;
+}
+
+.task-info .scheduled-time {
+    display: block;
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 2px;
+}
+
+/* Action Container (holds buttons/status) - FIXES ALIGNMENT */
+.action-container {
+    display: flex;
+    gap: 8px; 
+    align-items: center; 
+    flex-shrink: 0; 
+}
+
+/* --- Task Buttons --- */
+.done-btn, .edit-btn, .delete-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    font-size: 0.9em;
+    line-height: 1;
+    white-space: nowrap; 
+}
+
+/* Done Button */
+.done-btn {
+    background-color: #28a745; 
+    color: white;
+}
+.done-btn:hover {
+    background-color: #1e7e34;
+}
+
+/* Edit Button */
+.edit-btn {
+    background-color: #ffc107; 
+    color: #333;
+}
+.edit-btn:hover {
+    background-color: #e0a800;
+}
+
+/* Delete Button */
+.delete-btn {
+    background-color: #dc3545; 
+    color: white;
+}
+.delete-btn:hover {
+    background-color: #c82333;
+}
+
+/* --- Completed/Failed Task Styles --- */
+#task-list li.completed {
+    text-decoration: line-through;
+    color: #777;
+}
+
+.action-container span {
+    /* Styles for the outcome text (MISSED! or WORK DONE!) */
+    white-space: nowrap; 
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+
+/* --- Status Message Box --- */
+.message-box {
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    display: none; 
+}
+
+/* Success/Done Message */
+.message-done {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Loose/Failure Message */
+.message-loose {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 600px) {
+    .container {
+        padding: 20px;
+    }
+
+    .input-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    #task-input, #scheduled-time-input, .add-btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    #task-list li {
+        flex-direction: column; 
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .action-container {
+        margin-top: 10px; 
+        width: 100%; 
+        justify-content: flex-end; 
+    }
+}

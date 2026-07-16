@@ -1,0 +1,250 @@
+
+
+
+
+
+
+*{
+    margin: 0;padding: 0;
+    box-sizing: border-box;
+          font-family: "Helvetica Neue";
+
+}
+
+*::selection{
+    color: white;
+    background-color: black;
+}
+body{ 
+    height: 100%;
+    width: 100%;
+}
+
+.page1{
+min-height: 100vh;
+   width: 100vw;
+   position: relative;
+
+}
+
+
+.page1 h1{
+      font-family: "Helvetica Neue";
+   font-size: 14vw;
+   line-height: 13.5vw;
+    padding: 10vh 0vw;
+    word-spacing: 1VW;
+    letter-spacing: -5PX;
+    
+    padding-bottom: 0;
+}
+
+
+.video-container{
+    
+    height: 100vh;
+ position: relative;
+    padding: 0.1vh 1vw;
+}
+
+.video-container video{
+    height: 100vh;
+    width: 100vw;
+    object-fit: cover;
+}
+
+#play{
+padding:2vw 1.3vw;
+ background-color: black;
+ color: white;
+ position: fixed;
+ font-size: 1.3vw;
+ display: inline-block;
+ border-radius: 50%;
+ transform: translate(-50%,-50%);
+}
+
+
+.page2{
+    min-height: 100vh;
+    width: 100vw;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.elem{
+    height: 100vh;
+    width: 30%;
+    margin-top: 5vh;
+    overflow: hidden;
+position: relative;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+
+.elem img{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    scale: 1.2;
+}
+
+.dets{
+    position: absolute;
+    height: 7vh;
+    border-radius: 50px;
+    width: 70%;
+    z-index: 9;
+    background-color: palegoldenrod;
+}
+
+.dets:hover{
+    height: 30vh;
+}
+
+.page3{
+min-height: 170VH;
+    width: 100%;
+    margin-top: 10vh;
+    background-color: #f7f7f7;
+    display: flex;
+    flex-wrap: wrap;
+ 
+    justify-content: space-evenly;
+}
+
+.child{
+    height: 70vh;
+    width: 40vw;
+ position: relative;
+ 
+}
+
+.child img{
+   height: 100%;
+   width: 100%;
+}
+
+.child p{
+    text-align: center;
+    color: rgb(21, 20, 20);
+     font-weight: 300;
+       font-size: 0.8vw;
+       letter-spacing: 2px;
+}
+
+.child a{
+    text-align: center;
+       color: rgb(21, 20, 20);
+       font-weight: 300;
+       font-size: 0.8vw;
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       text-decoration: none;
+ 
+        letter-spacing: 2px;
+      margin-top: 1.5vh
+}
+
+
+
+
+#cursor{
+    height: 100px;
+    width: 100px;
+    border-radius: 50%;
+    background-color: palegoldenrod;
+    border-radius: 50%;
+    position: fixed;
+    z-index: 9;
+    transform: translate(-50%,-50%);
+}
+
+
+
+@media (max-width:800px) {
+   
+.page1 h1{
+      font-family: "Helvetica Neue";
+   font-size: 10vw;
+   line-height: 5vw;
+    padding: 10vh 0;
+  padding-left: 5vw;
+  letter-spacing: 1px;
+   padding-bottom: 4vh;
+}
+
+.h2{
+    margin-bottom: 2vw;
+    padding: 0;
+}
+
+.page1{
+   min-height: 70vh;
+   width: 100vw;
+ padding-top: 25vh;
+ padding: 0 3vw;
+
+}
+
+.video-container{   
+    height: 50vh;
+ position: relative;
+    padding: 0.1vh 1vw;
+}
+
+.video-container video{
+    height: 50vh;
+    width: 90vw;
+    object-fit: cover;
+    padding: 0 3vw;
+}
+
+
+#play{
+padding:2vw 1.3vw;
+ background-color: black;
+ color: white;
+ position: relative;
+ transform: translate(-50%,-50%);
+ font-size: 1.3vw;
+ right: -100%;
+ bottom: -100%;
+ display:inline-block;
+ border-radius: 50%;
+ opacity: 1;
+ scale: 1;
+
+}
+
+.page2{
+    min-height: 100vh;
+    width: 100vw;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-direction: column;
+    margin-top: 8vh;
+}
+.elem{
+    height: 100vh;
+    width: 100%;
+    margin-top: 5vh;
+    overflow: hidden;
+
+}
+
+.elem img{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    scale: 1.2;
+    margin: 0 4vw;
+}
+
+}

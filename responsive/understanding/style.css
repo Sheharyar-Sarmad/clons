@@ -1,0 +1,47 @@
+
+
+
+
+
+
+
+
+
+
+*{margin: 0;
+padding: 0;}
+
+
+.box{
+    height: 300px;
+    width:300px;
+    background-color: crimson;
+}
+@media (max-width:600px) and (min-width:500px) {
+    .box{
+        background-color: black;
+        color: white;
+        height: 200px;
+        width: 200px;
+        
+        
+    }
+    body{
+        background-color: brown;
+    }   
+}
+
+
+@media (max-width:500px) and (min-width:400px) {
+    .box{
+        background-color: black;
+        color: white;
+        height: 100px;
+        width: 100px;
+      
+        
+    }
+    body{
+        background-color: lightblue;
+    }   
+}
